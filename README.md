@@ -1,10 +1,3 @@
-# Actualización — 11 de noviembre de 2026
-
-- **MOM:** J. Chávez, jornada 1 del 4 de noviembre, 2 goles y 2 asistencias. Sección propia con cartel ampliable.
-- **Noticias:** `Cerebro-news.jpg`, `cerebro-gpi.jpg` y presentación de Rogelio con controles de video, sin reproducción automática.
-- **Betos League · KM 0:** pestaña inicial, victoria 8–2, estadísticas independientes de Sahop y amistosos.
-- **Sugerencias:** formulario integrado; necesita completar [la configuración de Google Sheets](CONFIGURAR_GOOGLE_SHEETS.md).
-
 ## Actualizar contenido
 
 - **MOM:** busca `id="mom"` en `index.html` y cambia nombre, fecha, estadísticas, descripción y ruta de imagen. El botón de ampliación toma automáticamente esa imagen. Agregar una foto a la carpeta por sí solo no actualiza el contenido.
@@ -16,7 +9,7 @@
 
 No hay compilación para el frontend. Conserva `index.html`, `js/`, `img/` y `audio/` juntos. `feedback-worker/` y `google-apps-script/` contienen los componentes que debes configurar aparte. La entrega no incluye credenciales.
 
-Puedes ejecutar las pruebas del servidor con `node --test tests/feedback.test.mjs`. Usan respuestas simuladas: la verificación real en Google Sheets requiere completar la configuración.
+Puedes ejecutar las pruebas del servidor con `node --test tests/feedback.test.mjs`. Usan respuestas simuladas: la verificación real en Google Sheets requiere completar la configuración. Las pruebas del botón de calendario se ejecutan con `node --test tests/calendario.test.mjs`.
 
 ---
 
@@ -75,6 +68,10 @@ The site is a static, mobile-first page that presents the team, publishes club n
 fundacion-mac/
 ├── index.html              # The whole site: markup, styles and script
 ├── README.md
+├── js/
+│   └── calendario.js       # Builds the Google Calendar link and the .ics file for the next match
+├── tests/
+│   └── calendario.test.mjs # Tests for the calendar logic (node --test)
 ├── audio/
 │   └── UEFA Champions League.mp3   # Ceremony music (added by the club)
 ├── img/
@@ -90,7 +87,8 @@ fundacion-mac/
 │       └── 2026-10-18_jornada-8.jpg
 └── scripts/
     ├── descargar_drive.py  # (Optional) downloads images from a Drive folder with the Drive API
-    └── sync_novedades.py   # Resizes images in img/Novedades/ and writes its novedades.js index
+    ├── sync_novedades.py   # Resizes images in img/Novedades/ and writes its novedades.js index
+    └── nuevo_partido.py    # Asks for rival, time and venue and saves them in img/Novedades/partidos.json
 ```
 
 > **Note:** GitHub Pages is case-sensitive. Folder and file names in `index.html` must match the real names exactly, including capital letters and spaces.
@@ -202,15 +200,38 @@ The "Próximo partido" section shows the pre-match graphic. It works in three pa
 
 1. **One folder.** The image goes into `img/Novedades/`, either placed by hand or downloaded there by `scripts/descargar_drive.py` (Drive API). There is no separate source folder.
 2. **Sync script.** `scripts/sync_novedades.py` looks at the images in that folder, shrinks any larger than 1080 × 1350 px in place and writes `novedades.js` in the same folder. This small index lists each image by file name, match date, title and the moment it was added. (GitHub Pages cannot list a folder, so the page needs this index.) The page prepends `img/Novedades/` to the file name, so the script needs no web path and does not inspect `index.html`.
-3. **Page.** It picks the **most recently added** image. When the **match day is over** (Mazatlán time) it hides the image and shows "Por definir" with a short note instead.
+3. **Page.** It picks the **most recently added** image. When the **match day is over** (Mazatlán time) it hides the image (and the calendar buttons) and shows "Por definir" with a short note instead.
 
-File names in Drive must start with the **match date**:
+File names must start with the **match date**. The league is read from the name; the rest of the match details are written in a small file next to the images:
 
 ```
-2026-10-18_jornada-8.jpg      →  title "Jornada 8", match date 18 October 2026
+2026-10-18_jornada-8.jpg          →  "Jornada 8", Liga Fut 9 · Sahop
+2026-12-09_Jornada-5-km.jpg       →  "Jornada 5 km", Betos League · KM 0
+2026-12-12_amistoso.jpg           →  "Amistoso"
 ```
 
-Files without a valid `YYYY-MM-DD` prefix are skipped and reported by the script. Keep names lowercase without accents or spaces, since GitHub Pages is case-sensitive.
+| Part of the name | Meaning |
+|---|---|
+| `AAAA-MM-DD` | Match date (required). |
+| `km` | The match belongs to **Betos League · KM 0**. `amistoso` marks a friendly. With neither, it is **Liga Fut 9 · Sahop**. |
+
+Files without a valid `YYYY-MM-DD` prefix are skipped and reported by the script. Keep names without accents or spaces where you can, since GitHub Pages is case-sensitive.
+
+**Match details in `partidos.json`.** The opponent and kick-off time usually appear only inside the matchday graphic, and reading text out of a stylised image is unreliable (the opponent is often a logo), so they are typed once into `img/Novedades/partidos.json`, one entry per match date:
+
+```json
+{
+  "2026-12-07": { "rival": "La Profesión", "hora": "20:30" },
+  "2026-12-12": { "rival": "Halcones", "hora": "18:00",
+                  "lugar": "Cancha Los Pinos, Mazatlán", "mapa": "https://maps.app.goo.gl/..." }
+}
+```
+
+All fields are optional. `hora` uses the 24-hour clock (`20:30`); an invalid time produces a warning. Keys can also be a full image file name when two matches share a date. Entries whose key starts with `_` are ignored (handy for notes). As a shortcut, the file name may carry the time as `20h30` and the opponent after `vs-` (`2026-12-07_Jornada-14_vs-La-Profesion_20h30.jpg`); if the same detail appears in both places, `partidos.json` wins.
+
+**Assistant: `nuevo_partido.py`.** Instead of editing `partidos.json` by hand, run `python nuevo_partido.py` (next to `sync_novedades.py`). It lists the latest images, asks for the opponent, the kick-off time (it understands `9:40 pm`, `21:40` or `21h40`) and, only if needed, a different venue; then it saves the entry in `partidos.json` without touching the others and offers to refresh `novedades.js` right away. Running it again for the same match shows the saved answers as defaults, so corrections are quick.
+
+**Venue.** It comes from the league, through the `SEDES` table at the top of `sync_novedades.py`: Betos League · KM 0 plays in front of Parque Central (Tellería) and Liga Fut 9 · Sahop on Av. Ejército Mexicano, each with its Google Maps link. Friendlies have no fixed venue, so they get none unless `lugar` (and optionally `mapa`) is given in `partidos.json`.
 
 ### Step 1: prepare the images (local)
 
@@ -227,11 +248,25 @@ Example of the generated `novedades.js`:
 
 ```js
 var NOVEDADES = [
-  { "archivo": "2026-10-18_jornada-8.jpg", "partido": "2026-10-18", "titulo": "Jornada 8", "subido": "2026-10-14T16:03:00-07:00" }
+  { "archivo": "2026-12-07_Jornada-14.jpg", "partido": "2026-12-07", "titulo": "Jornada 14",
+    "hora": "20:30", "rival": "La Profesión", "liga": "liga",
+    "lugar": "Av. Ejército Mexicano, Tellería, 82017 Mazatlán, Sin.", "mapa": "https://www.google.com/maps/…",
+    "subido": "2026-11-30T18:34:18-07:00" }
 ];
 ```
 
 Hiding the image after the match is done by the page, not the script: once the match date is before today (Mazatlán time), the card switches to "Por definir". No re-run is needed for that.
+
+### Add to calendar
+
+When the page shows an upcoming match, the card under the date offers two buttons:
+
+- **Google Calendar:** opens Google Calendar with a new event already filled in.
+- **Apple, Outlook or other (.ics):** downloads an `.ics` file that the phone's calendar app (iPhone, Android, Outlook…) opens to save the event.
+
+The event has the title *Fundación MAC CF vs Rival*, the date and time (Mazatlán time zone), the matchday and league, the opponent, the venue address with its Google Maps link, and a link to the site. The `.ics` also adds a reminder one hour before. Matches are given a one-hour duration. Without a time in `partidos.json` the event is saved as an **all-day event** with "time to be confirmed" in the description; without an opponent the title is *Fundación MAC CF · Jornada N*.
+
+The venues live in `SEDES` in `sync_novedades.py`, the league labels in `LIGAS` in the "Próximo partido" script of `index.html`, and the duration and UTC-7 offset in `js/calendario.js`. The logic lives in `js/calendario.js` as plain functions and is covered by `tests/calendario.test.mjs`. Nothing is sent to any server: the link and the file are built in the visitor's browser.
 
 ### Step 2 (optional): download the images from Google Drive
 

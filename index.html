@@ -40,12 +40,14 @@ img { max-width: 100%; }
   --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gutter: 20px;
   --win: #1d6b3a; --draw: #7a5a10; --loss: #a3262a;
+  --star: #8f6a00; --bronze: #9a5f2e; --assist: #1b78ad;   /* estadísticas: líder, 3er lugar, asistencias */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #061a33; --surface: #0b2547; --fg: #eef5ff; --muted: #a9bdd6;
     --line: #1b3a63; --accent: #6cbcff; --accent-fill: #ffcc1a; --on-accent: #022a52;
     --win: #6fcf97; --draw: #e0b65c; --loss: #ff8f89;
+    --star: #ffcc1a; --bronze: #e0a070; --assist: #7be0d0;
     color-scheme: dark;
   }
 }
@@ -53,6 +55,7 @@ img { max-width: 100%; }
   --bg: #061a33; --surface: #0b2547; --fg: #eef5ff; --muted: #a9bdd6;
   --line: #1b3a63; --accent: #6cbcff; --accent-fill: #ffcc1a; --on-accent: #022a52;
   --win: #6fcf97; --draw: #e0b65c; --loss: #ff8f89;
+  --star: #ffcc1a; --bronze: #e0a070; --assist: #7be0d0;
   color-scheme: dark;
 }
 
@@ -336,6 +339,66 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
 #feedback-status[data-state="success"] { color:var(--win); }
 .tabs { flex-wrap:wrap; }
 @media(max-width:700px) { .mom-layout { grid-template-columns:1fr; gap:28px; } }
+
+/* Estadísticas de jugadores (Betos League · KM 0): banda azul como la de redes; las tarjetas siguen el tema claro/oscuro */
+.stats-band { background: linear-gradient(135deg, #0083e0 0%, var(--brand) 50%, #0062b0 100%); color: var(--on-ink); border-top: 6px solid var(--gold); }
+.fmac-stats { max-width: 1000px; margin-inline: auto; }
+.fmac-stats__header { text-align: center; margin-bottom: 28px; display: grid; gap: 10px; }
+.fmac-stats__eyebrow { color: var(--gold); }
+.fmac-stats__title { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; color: #ffffff; }
+.fmac-stats__subtitle { color: rgba(255, 255, 255, 0.92); }
+.fmac-stats__summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
+.fmac-stats__card { padding: 22px; border-radius: 16px; border: 1px solid transparent; }
+.fmac-stats__card--goals { background: var(--ink); border-color: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.fmac-stats__card--assists { background: var(--surface); border-color: var(--surface); color: var(--fg); }
+.fmac-stats__card-top { display: flex; align-items: center; gap: 10px; }
+.fmac-stats__card-icon { font-size: 21px; }
+.fmac-stats__card-caption { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.fmac-stats__card-value { font: 900 clamp(2.4rem, 8vw, 3.2rem)/1 var(--font-display); margin-top: 14px; }
+.fmac-stats__card--goals .fmac-stats__card-value { color: var(--gold); }
+.fmac-stats__card--assists .fmac-stats__card-value { color: var(--accent); }
+.fmac-stats__card-description { font-size: 14px; margin-top: 8px; opacity: 0.85; }
+.fmac-stats__section { background: var(--surface); color: var(--fg); border-radius: 16px; overflow: hidden; }
+.fmac-stats__section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid var(--line); }
+.fmac-stats__section-title { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+.fmac-stats__badge { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); background: var(--bg); border: 1px solid var(--line); padding: 6px 12px; border-radius: 20px; white-space: nowrap; }
+.fmac-stats__table-wrapper { width: 100%; overflow-x: auto; }
+.fmac-stats__table { width: 100%; border-collapse: collapse; border-spacing: 0; }
+.fmac-stats__table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fmac-stats__th { padding: 14px 16px; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.fmac-stats__th--rank { width: 60px; text-align: center; }
+.fmac-stats__th--name { text-align: left; }
+.fmac-stats__th--goals, .fmac-stats__th--assists { width: 75px; text-align: center; }
+.fmac-stats__row:hover { background: var(--bg); }
+.fmac-stats__row td { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.fmac-stats__row:last-child td { border-bottom: none; }
+.fmac-stats__rank { text-align: center; font-size: 14px; font-weight: 800; color: var(--muted); }
+.fmac-stats__rank--first { color: var(--star); }
+.fmac-stats__rank--second { color: var(--muted); }
+.fmac-stats__rank--third { color: var(--bronze); }
+.fmac-stats__name { text-align: left; color: var(--fg); font-weight: 600; font-size: 15px; }
+.fmac-stats__goals, .fmac-stats__assists { text-align: center; font-weight: 900; font-size: 17px; }
+.fmac-stats__goals { color: var(--accent); }
+.fmac-stats__goals--lider { color: var(--star); }
+.fmac-stats__assists { color: var(--assist); }
+.fmac-stats__empty { text-align: center; color: var(--muted); font-size: 14px; }
+.fmac-stats__legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 15px 18px; border-top: 1px solid var(--line); background: var(--bg); }
+.fmac-stats__legend-item { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+.fmac-stats__legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.fmac-stats__legend-dot--goal { background: var(--accent); }
+.fmac-stats__legend-dot--assist { background: var(--assist); }
+.fmac-stats__legend-dot--lider { background: var(--star); }
+@media (max-width: 600px) {
+  .fmac-stats__summary { gap: 10px; }
+  .fmac-stats__card { padding: 16px; border-radius: 12px; }
+  .fmac-stats__card-caption, .fmac-stats__card-description { font-size: 11px; }
+  .fmac-stats__section-header { padding: 15px; }
+  .fmac-stats__section-title { font-size: 1.1rem; }
+  .fmac-stats__th { padding: 12px 10px; font-size: 10px; }
+  .fmac-stats__row td { padding: 12px 10px; }
+  .fmac-stats__name { font-size: 13px; min-width: 175px; }
+  .fmac-stats__goals, .fmac-stats__assists { font-size: 15px; }
+}
 </style>
 </head>
 <body>
@@ -346,6 +409,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     <a href="#mom">MOM</a>
     <a href="#noticias">Noticias</a>
     <a href="#resultados">Resultados</a>
+    <a href="#estadisticas" id="nav-estadisticas">Estadísticas</a>
     <a href="#cancha">Cancha</a>
     <a class="nav-gala" id="nav-gala" href="#balon-de-oro">Balón de Oro</a>
   </div>
@@ -550,6 +614,55 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
           <thead><tr><th scope="col" id="col1">Jornada</th><th scope="col">Resultado</th><th scope="col">Marcador (nosotros – rival)</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="estadisticas" class="stats-band" aria-labelledby="estadisticas-titulo">
+    <div class="wrap">
+      <div class="fmac-stats">
+        <header class="fmac-stats__header">
+          <p class="eyebrow fmac-stats__eyebrow">Betos League · KM 0</p>
+          <h2 class="fmac-stats__title" id="estadisticas-titulo">Estadísticas</h2>
+          <p class="fmac-stats__subtitle" id="stats-sub">Goleadores y asistentes de la temporada</p>
+        </header>
+        <div class="fmac-stats__summary">
+          <div class="fmac-stats__card fmac-stats__card--goals">
+            <div class="fmac-stats__card-top"><span class="fmac-stats__card-icon" aria-hidden="true">⚽</span><span class="fmac-stats__card-caption">Goles</span></div>
+            <div class="fmac-stats__card-value" id="stats-goles">0</div>
+            <div class="fmac-stats__card-description">Goles anotados</div>
+          </div>
+          <div class="fmac-stats__card fmac-stats__card--assists">
+            <div class="fmac-stats__card-top"><span class="fmac-stats__card-icon" aria-hidden="true">👟</span><span class="fmac-stats__card-caption">Asistencias</span></div>
+            <div class="fmac-stats__card-value" id="stats-asist">0</div>
+            <div class="fmac-stats__card-description">Pases de gol</div>
+          </div>
+        </div>
+        <div class="fmac-stats__section">
+          <div class="fmac-stats__section-header">
+            <h3 class="fmac-stats__section-title">Tabla de rendimiento</h3>
+            <span class="fmac-stats__badge">TEMPORADA</span>
+          </div>
+          <div class="fmac-stats__table-wrapper" tabindex="0" role="region" aria-label="Tabla de goleadores y asistentes">
+            <table class="fmac-stats__table">
+              <caption>Goles y asistencias por jugador, Betos League · KM 0</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="fmac-stats__th fmac-stats__th--rank">#</th>
+                  <th scope="col" class="fmac-stats__th fmac-stats__th--name">Jugador</th>
+                  <th scope="col" class="fmac-stats__th fmac-stats__th--goals" aria-label="Goles"><span aria-hidden="true">⚽</span></th>
+                  <th scope="col" class="fmac-stats__th fmac-stats__th--assists" aria-label="Asistencias"><span aria-hidden="true">👟</span></th>
+                </tr>
+              </thead>
+              <tbody id="stats-filas"></tbody>
+            </table>
+          </div>
+          <div class="fmac-stats__legend">
+            <span class="fmac-stats__legend-item"><span class="fmac-stats__legend-dot fmac-stats__legend-dot--goal"></span>Goles</span>
+            <span class="fmac-stats__legend-item"><span class="fmac-stats__legend-dot fmac-stats__legend-dot--assist"></span>Asistencias</span>
+            <span class="fmac-stats__legend-item"><span class="fmac-stats__legend-dot fmac-stats__legend-dot--lider"></span>Líder en goles</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1143,6 +1256,69 @@ var PREMIOS = [
   });
   document.getElementById("gala-abrir").addEventListener("click", abrir);
   document.getElementById("gala-todos").addEventListener("click", revelarTodos);
+})();
+
+/* Estadísticas de la Betos League · KM 0. Una fila por jugador; el orden de la lista no importa (se ordena por goles y luego asistencias).
+   "corte" dice hasta qué jornada llegan los datos: cámbialo cada vez que actualices la tabla. */
+var ESTADISTICAS = {
+  corte: "Jornada 4",
+  jugadores: [
+    { nombre: "Rogelio Serna Loaiza", goles: 4, asistencias: 3 },
+    { nombre: "Jorge Ragde Chávez Rojas", goles: 4, asistencias: 2 },
+    { nombre: "José Ernesto Kelly Peraza", goles: 3, asistencias: 0 },
+    { nombre: "Kevin Carlos Velarde García", goles: 2, asistencias: 3 },
+    { nombre: "Miguel Ángel Chávez Camacho", goles: 2, asistencias: 3 },
+    { nombre: "Eduardo Enciso Alba", goles: 2, asistencias: 0 },
+    { nombre: "Gustavo Alexis Cabrera Sarabia", goles: 1, asistencias: 0 },
+    { nombre: "Julio Adrián Cabrera Valdez", goles: 1, asistencias: 0 },
+    { nombre: "Brayan Alberto Sánchez López", goles: 1, asistencias: 0 },
+    { nombre: "Moisés de Jesús Villaseñor Lerma", goles: 1, asistencias: 0 },
+    { nombre: "Juan Carlos Crespo García", goles: 0, asistencias: 3 }
+  ]
+};
+
+(function () {
+  var seccion = document.getElementById("estadisticas");
+  var jugadores = (ESTADISTICAS.jugadores || []).slice();
+  if (!jugadores.length) {
+    seccion.hidden = true;
+    var nl = document.getElementById("nav-estadisticas"); if (nl) nl.hidden = true;
+    return;
+  }
+  // Orden: más goles primero y, a igualdad, más asistencias (si siguen empatados, se respeta el orden de la lista).
+  jugadores.sort(function (a, b) { return (b.goles - a.goles) || (b.asistencias - a.asistencias); });
+  var maxGoles = jugadores[0].goles;
+  var totalGoles = 0, totalAsist = 0;
+  var cuerpo = document.getElementById("stats-filas");
+
+  function celda(clase, texto) {
+    var td = document.createElement("td");
+    td.className = clase; td.textContent = texto;
+    return td;
+  }
+  jugadores.forEach(function (j, i) {
+    totalGoles += j.goles; totalAsist += j.asistencias;
+    var tr = document.createElement("tr");
+    tr.className = "fmac-stats__row";
+    var rango = ["fmac-stats__rank"];
+    if (i < 3) { rango.push("fmac-stats__rank--" + ["first", "second", "third"][i]); }
+    tr.appendChild(celda(rango.join(" "), String(i + 1)));
+    tr.appendChild(celda("fmac-stats__name", j.nombre));
+    tr.appendChild(j.goles ? celda("fmac-stats__goals" + (j.goles === maxGoles ? " fmac-stats__goals--lider" : ""), String(j.goles)) : celda("fmac-stats__empty", "—"));
+    tr.appendChild(j.asistencias ? celda("fmac-stats__assists", String(j.asistencias)) : celda("fmac-stats__empty", "—"));
+    cuerpo.appendChild(tr);
+  });
+  document.getElementById("stats-goles").textContent = String(totalGoles);
+  document.getElementById("stats-asist").textContent = String(totalAsist);
+  if (ESTADISTICAS.corte) {
+    document.getElementById("stats-sub").textContent = "Goleadores y asistentes de la temporada · Datos hasta la " + ESTADISTICAS.corte;
+  }
+
+  // Revisión de datos: los goles de los jugadores deberían sumar los goles de los marcadores de la KM 0.
+  var golesMarcador = PARTIDOS.reduce(function (t, p) { return t + (p.tipo === "km0" ? p.gf : 0); }, 0);
+  if (golesMarcador !== totalGoles) {
+    console.warn("Estadísticas: los jugadores suman " + totalGoles + " goles y los marcadores de la KM 0 suman " + golesMarcador + ". Revisa ESTADISTICAS o PARTIDOS.");
+  }
 })();
 </script>
 <script src="js/config.js"></script>

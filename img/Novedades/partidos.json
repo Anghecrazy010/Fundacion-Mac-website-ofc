@@ -1,9 +1,17 @@
 {
-  "_nota": { "rival": "Las claves con _ se ignoran. Cada fecha (AAAA-MM-DD) lleva rival, hora, y opcionalmente lugar y mapa." },
+  "_nota": {
+    "rival": "Las claves con _ se ignoran. Cada fecha (AAAA-MM-DD) lleva rival, hora, y opcionalmente lugar y mapa."
+  },
   "2026-11-30": {
     "rival": "La Profesión",
     "hora": "21:40",
     "lugar": "Av. Ejército Mexicano, Tellería, 82017 Mazatlán, Sinaloa",
     "mapa": "https://www.google.com/maps/dir/?api=1&destination=Av.+Ej%C3%A9rcito+Mexicano%2C+Telle%C3%ADa%2C+82017+Mazatl%C3%A1n%2C+Sin"
+  },
+  "2026-12-01": {
+    "rival": "MZT SORDOS FC",
+    "hora": "19:40",
+    "lugar": "Frente a Parque Central, Junto a 23°14'01.8\"N 106°25'53.4\"W, Tellería, 82144 Mazatlán, Sin",
+    "mapa": "https://maps.app.goo.gl/3SJn5QQNw6zHJx947"
   }
 }

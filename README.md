@@ -3,6 +3,7 @@
 - **MOM:** busca `id="mom"` en `index.html` y cambia nombre, fecha, estadísticas, descripción y ruta de imagen. El botón de ampliación toma automáticamente esa imagen. Agregar una foto a la carpeta por sí solo no actualiza el contenido.
 - **Resultados:** añade un objeto a `PARTIDOS` con `tipo: "km0"`, `jornada`, `gf`, `gc`, `fecha` e `img`. Usa `tipo: "liga"` para Sahop y `"amistoso"` para amistosos. Los registros se ordenan del más reciente al más antiguo.
 - **Noticias:** agrega un objeto al inicio de `NOTICIAS` con `titulo`, `resumen` e `img`/`alt`, o `video` para un MP4. Respeta mayúsculas y minúsculas en las rutas.
+- **Estadísticas de jugadores:** edita el objeto `ESTADISTICAS` en `index.html` (busca `var ESTADISTICAS`): una línea por jugador con `nombre`, `goles` y `asistencias`, y actualiza `corte` con la última jornada incluida. La tabla se ordena sola y los totales se calculan. Si los goles no suman los marcadores de la KM 0 en `PARTIDOS`, la consola del navegador (F12) lo avisa.
 - **Sugerencias:** solo cambia el endpoint público en `js/config.js`; los secretos se configuran en Cloudflare y Apps Script.
 
 ## Entrega y comprobación
@@ -32,6 +33,7 @@ The site is a static, mobile-first page that presents the team, publishes club n
 - **Team presentation:** crest, story, values and a short fact sheet.
 - **Club news:** a section with the club's latest announcements, shown as image cards (for example, the new crest reveal and the president's official statement). Each card has a title and a short text, and tapping an image opens it enlarged so the text inside the graphic is easy to read on a phone. News is stored as data, newest first.
 - **Next match:** a featured pre-match image taken from the `img/Novedades/` folder. The most recently added image is shown until its match day is over; after that a "to be defined" card takes its place, showing a set of "technical difficulties" images that rotate every 10 seconds.
+- **Player statistics:** a goals-and-assists table for the Betos League · KM 0 squad, with team totals and a highlighted top scorer. It is built from data and checked against the match scores.
 - **Results:** a rotating carousel of the result graphics the club publishes on Instagram, a full results table and a win/draw/loss record. Results are split into three tabs, **Betos League · KM 0**, **Liga Fut 9 · Sahop** and **Amistosos**, so friendlies never affect the league record.
 - **Venue:** address with a link that opens directions in Google Maps.
 - **Social links:** Instagram (`@fmac_fc`) and Facebook.
@@ -48,9 +50,10 @@ The site is a static, mobile-first page that presents the team, publishes club n
 6. The team (story and fact sheet)
 7. Values
 8. Results (league and friendlies)
-9. Venue
-10. Feedback
-11. Social links and footer
+9. Player statistics (Betos League · KM 0)
+10. Venue
+11. Feedback
+12. Social links and footer
 
 ## Tech stack
 
@@ -324,6 +327,42 @@ An opponent name field (`rival`) is planned but not displayed yet.
 
 Images are resized to about 540 × 675 px before publishing, which is enough for the carousel and keeps the page fast on mobile data.
 
+## Player statistics (Estadísticas)
+
+The "Estadísticas" section sits right after the results. It shows two summary cards (total goals and total assists) and a performance table with one row per player: rank, name, goals and assists. It lives on a blue band like the social links, and its cards follow the light and dark themes of the site. A nav link ("Estadísticas") jumps to it.
+
+Data is plain data in the `ESTADISTICAS` object, in the `<script>` block of `index.html`, next to the other data lists:
+
+```js
+var ESTADISTICAS = {
+  corte: "Jornada 4",
+  jugadores: [
+    { nombre: "Rogelio Serna Loaiza", goles: 4, asistencias: 3 },
+    { nombre: "Juan Carlos Crespo García", goles: 0, asistencias: 3 }
+  ]
+};
+```
+
+| Field | Meaning |
+|---|---|
+| `corte` | Last matchday included in the numbers. It is shown in the subtitle ("Datos hasta la Jornada 4"), so update it every time the table changes. |
+| `nombre` | Player name as it should appear. |
+| `goles` / `asistencias` | Totals for the season. Use `0` when there are none; the table shows a dash. |
+
+How it behaves:
+
+- **Ordering and totals are automatic.** Rows are sorted by goals and then assists (ties keep the order of the list), the rank numbers are assigned by position, and the two summary cards are the sums of the list. Players with the most goals get the gold highlight.
+- **Data check.** The goals in the table should add up to the goals scored in the `km0` matches of `PARTIDOS`. If they do not, the browser console (F12) shows a warning with both totals. With the current data both are 21 (matchdays 1 to 4), which is how the `corte` was confirmed. Assists cannot be checked this way because the results only carry scores.
+- **Empty list.** If `jugadores` is empty, the section and its navigation link hide themselves.
+- **Accessibility.** The table has a (visually hidden) caption, column headers with text labels for screen readers (the emojis are decorative) and a keyboard-focusable scroll area on narrow screens.
+
+### Updating the statistics
+
+1. After a match, add the goals and assists to each player in `ESTADISTICAS.jugadores` (add a line for a new player).
+2. Change `corte` to the latest matchday.
+3. Add the match to `PARTIDOS` if it is not there yet, open the page locally and check that the console shows no warning.
+4. Commit and push.
+
 ## Running locally
 
 No installation is needed. Open `index.html` in a browser, or serve the folder to mimic the real site:
@@ -361,6 +400,7 @@ El formulario está dentro de la página. Consulta [CONFIGURAR_GOOGLE_SHEETS.md]
 - **Crest on blue.** The new crest image has a white background, so it is shown clipped to a circle (`border-radius: 50%`) with a soft shadow, which avoids a white square over the blue hero.
 - **Navigation bar.** It stays at the top while scrolling, uses the deep blue (`--ink`) and highlights the Balón de Oro link in gold. On phones it scrolls sideways instead of wrapping, and the club name next to the crest is hidden to save space. Anchored sections leave room for the bar so headings are not covered.
 - **Fallback images.** The "technical difficulties" images use a fixed 4:3 box with the image centered at its natural size (`max-width` and `max-height` of 100%, never upscaled), so quality is preserved and the layout stays stable while they rotate with a soft fade.
+- **Statistics band.** The statistics section reuses the blue social-band background with a gold top border. The white table card is the site's `--surface`, so it turns dark in dark mode, and the colors for leaders, third place and assists are variables (`--star`, `--bronze`, `--assist`) with a darker value on light backgrounds and a lighter one on dark backgrounds to keep the text readable.
 - **Gala look.** The Balón de Oro section and its dialog use their own black and gold colors, separate from the site palette, so they match the award graphics. Animations (pulsing curtain, reveal, confetti) are turned off for visitors who prefer reduced motion.
 - **Mobile first.** Layouts collapse to a single column on narrow screens, and the page does not scroll horizontally at phone widths.
 - **Accessibility:** semantic sections and tables, descriptive `alt` text on every result and news image, a short written summary under each news image, visible keyboard focus, labelled controls, an enlarged-image dialog that closes with Esc, and a carousel that pauses on hover, focus or touch and can be paused with a button. Auto-rotation is off for visitors who prefer reduced motion.
@@ -368,7 +408,7 @@ El formulario está dentro de la página. Consulta [CONFIGURAR_GOOGLE_SHEETS.md]
 
 ## Roadmap
 
-**Phase 1, static site (current).** Team info, venue, social links, navigation bar, Balón de Oro ceremony, club news, league and friendly results, feedback form.
+**Phase 1, static site (current).** Team info, venue, social links, navigation bar, Balón de Oro ceremony, club news, league and friendly results, a goals-and-assists table for the KM 0 squad, feedback form.
 
 **Phase 2, more content.**
 - Match dates and opponents for every result.
@@ -377,14 +417,14 @@ El formulario está dentro de la página. Consulta [CONFIGURAR_GOOGLE_SHEETS.md]
 - News fed automatically from the club's Instagram (posts, reels and memes) through the official API for professional accounts, replacing the manual `NOTICIAS` list (tokens expire roughly every 60 days and need refreshing).
 
 **Phase 3, data.**
-- Individual statistics such as goals, assists and appearances, with a top scorers table.
+- Richer individual statistics: appearances, goals and assists per match, per-player pages and trends. Today the table only holds season totals.
 - League standings.
 - An admin area to record matches and events, backed by a relational database.
 - A small analytics pipeline over the match data: scheduled ingestion, a dimensional model (matches, players, seasons, events), data quality tests and a dashboard.
 
 ## Content and privacy
 
-The crest, photos, news graphics, award graphics and result graphics belong to Fundación MAC CF. Some award graphics use edited photos from public events and are meant as jokes between friends. The ceremony music is supplied by the club and may be protected by copyright. The "technical difficulties" images are stills from a TV series and are not owned by the club, so consider replacing them with original graphics if the site becomes public or commercial. Player photos should only be published with the players' consent, and the repository should not contain phone numbers or other personal data. Responses to the feedback form are stored in a private Google Sheet and are not part of this repository.
+The crest, photos, news graphics, award graphics and result graphics belong to Fundación MAC CF. Some award graphics use edited photos from public events and are meant as jokes between friends. The ceremony music is supplied by the club and may be protected by copyright. The "technical difficulties" images are stills from a TV series and are not owned by the club, so consider replacing them with original graphics if the site becomes public or commercial. Player names (the statistics table shows full names) and photos should only be published with the players' consent, and the repository should not contain phone numbers or other personal data. Responses to the feedback form are stored in a private Google Sheet and are not part of this repository.
 
 ## License
 

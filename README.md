@@ -3,8 +3,9 @@
 - **MOM:** busca `id="mom"` en `index.html` y cambia nombre, fecha, estadísticas, descripción y ruta de imagen. El botón de ampliación toma automáticamente esa imagen. Agregar una foto a la carpeta por sí solo no actualiza el contenido.
 - **Resultados:** añade un objeto a `PARTIDOS` con `tipo: "km0"`, `jornada`, `gf`, `gc`, `fecha` e `img`. Usa `tipo: "liga"` para Sahop y `"amistoso"` para amistosos. Los registros se ordenan del más reciente al más antiguo.
 - **Noticias:** agrega un objeto al inicio de `NOTICIAS` con `titulo`, `resumen` e `img`/`alt`, o `video` para un MP4. Respeta mayúsculas y minúsculas en las rutas.
-- **Estadísticas de jugadores:** edita el objeto `ESTADISTICAS` en `index.html` (busca `var ESTADISTICAS`): una línea por jugador con `nombre`, `goles` y `asistencias`, y actualiza `corte` con la última jornada incluida. La tabla se ordena sola y los totales se calculan. Si los goles no suman los marcadores de la KM 0 en `PARTIDOS`, la consola del navegador (F12) lo avisa.
+- **Estadísticas de jugadores:** pega el texto de la jornada en `estadisticas.txt` y ejecuta `python actualizar_estadisticas.py` (o `py actualizar_estadisticas.py`). El script detecta la jornada, los goles y las asistencias, actualiza `ESTADISTICAS` en `index.html`, guarda un respaldo en `backups/` y avisa si los goles no cuadran con los marcadores de la KM 0. Usa `--check` para revisar antes de escribir. También puedes editar `ESTADISTICAS` a mano si lo prefieres.
 - **Sugerencias:** solo cambia el endpoint público en `js/config.js`; los secretos se configuran en Cloudflare y Apps Script.
+- **Wrapped 2026:** las cinco postales están en `img/Wrapped-2026/` y sus datos en el arreglo `WRAPPED` de `index.html`. El orden de la lista es el orden del visor. La música es `audio/berrydeep-80s-retro-wave.mp3`.
 
 ## Entrega y comprobación
 
@@ -28,8 +29,9 @@ The site is a static, mobile-first page that presents the team, publishes club n
 
 ## Features
 
-- **Navigation bar:** a sticky top bar with links to the main sections and a highlighted gold **Balón de Oro** button.
+- **Navigation bar:** a sticky top bar with links to the main sections and two highlighted buttons, **Wrapped** and **Balón de Oro**.
 - **Balón de Oro ceremony:** an awards gala for the club's first 2026 awards. Winners are hidden at first and revealed one by one in a full-screen ceremony with music and confetti, or all at once for visitors who prefer to skip it.
+- **Wrapped 2026:** a five-slide recap of the club's year — goals, locker-room songs, the liguilla joke and the winning streak — shown as numbered cards and in a full-screen story viewer with music, progress bars, keyboard and swipe navigation.
 - **Team presentation:** crest, story, values and a short fact sheet.
 - **Club news:** a section with the club's latest announcements, shown as image cards (for example, the new crest reveal and the president's official statement). Each card has a title and a short text, and tapping an image opens it enlarged so the text inside the graphic is easy to read on a phone. News is stored as data, newest first.
 - **Next match:** a featured pre-match image taken from the `img/Novedades/` folder. The most recently added image is shown until its match day is over; after that a "to be defined" card takes its place, showing a set of "technical difficulties" images that rotate every 10 seconds.
@@ -45,15 +47,16 @@ The site is a static, mobile-first page that presents the team, publishes club n
 1. Navigation bar (sticky)
 2. Hero (crest, motto, social buttons)
 3. Balón de Oro ceremony
-4. Club news
-5. Next match
-6. The team (story and fact sheet)
-7. Values
-8. Results (league and friendlies)
-9. Player statistics (Betos League · KM 0)
-10. Venue
-11. Feedback
-12. Social links and footer
+4. Wrapped 2026
+5. Club news
+6. Next match
+7. The team (story and fact sheet)
+8. Values
+9. Results (league and friendlies)
+10. Player statistics (Betos League · KM 0)
+11. Venue
+12. Feedback
+13. Social links and footer
 
 ## Tech stack
 
@@ -62,7 +65,7 @@ The site is a static, mobile-first page that presents the team, publishes club n
 | Markup, styles, behavior | Plain HTML, CSS and vanilla JavaScript in a single `index.html` (no build step, no dependencies) |
 | Typography | [Big Shoulders Display](https://fonts.google.com/specimen/Big+Shoulders+Display) for headings and [Barlow](https://fonts.google.com/specimen/Barlow) for text, loaded from Google Fonts |
 | Hosting | GitHub Pages |
-| Automation | Python scripts: Pillow to prepare the images and, optionally, the Google Drive API to download them |
+| Automation | Python scripts: Pillow to prepare the images, a standard-library helper (`actualizar_estadisticas.py`) to update the statistics from plain text, and, optionally, the Google Drive API to download images |
 | Feedback storage | Inline form → Cloudflare Worker → Apps Script → Google Sheets |
 
 ## Project structure
@@ -71,16 +74,21 @@ The site is a static, mobile-first page that presents the team, publishes club n
 fundacion-mac/
 ├── index.html              # The whole site: markup, styles and script
 ├── README.md
+├── actualizar_estadisticas.py  # Rewrites ESTADISTICAS in index.html from estadisticas.txt
+├── estadisticas.txt            # Plain-text goals and assists for the latest matchday
+├── backups/                    # Timestamped copies of index.html (created by the script)
 ├── js/
 │   └── calendario.js       # Builds the Google Calendar link and the .ics file for the next match
 ├── tests/
 │   └── calendario.test.mjs # Tests for the calendar logic (node --test)
 ├── audio/
-│   └── UEFA Champions League.mp3   # Ceremony music (added by the club)
+│   ├── UEFA Champions League.mp3      # Ceremony music (added by the club)
+│   └── berrydeep-80s-retro-wave.mp3   # Royalty-free Wrapped 2026 music
 ├── img/
 │   ├── logo_azul.png       # Club crest (also used as the favicon)
 │   ├── Balon_de_oro/       # Award images: Ondeado.jpg, Mas tranquilo.jpg, Revelacion y carnicero.jpg,
 │   │                       #   Bota de oro.jpg, Balon de oro.jpg, Balon de playa.jpg
+│   ├── Wrapped-2026/       # Wrapped slides: Wrapped-2026-1.jpg … Wrapped-2026-5.jpg
 │   ├── dif/                # "Technical difficulties" images that rotate when there is no next match
 │   ├── Noticias/           # Club news images: decla_presi.jpg, nuevo_escudo.jpg …
 │   ├── Liga Sahop/         # League result images: j1.jpg … j9.jpg
@@ -156,6 +164,69 @@ Put the audio file at `audio/UEFA Champions League.mp3`, or change the `src` of 
 1. Save the image in `img/Balon_de_oro/`.
 2. Add a block to `PREMIOS` in the position where it should appear in the ceremony.
 3. Check it locally, then commit and push.
+
+## Wrapped 2026
+
+The "Wrapped 2026" section (`#wrapped`) is the club's year in five postcards: the cover, the goals, the locker-room playlist, the liguilla joke and the winning streak. It sits right below the Balón de Oro ceremony and is reachable from the **Wrapped** button in the navigation bar. It has its own dark, near-black look with green, violet and pink accents taken from the slides, so it stands apart from the blue site palette.
+
+How it works:
+
+- **Numbered cards.** The five images are shown as cards numbered 01 to 05, in the same order as the data list. On wide screens they sit side by side; on phones they become a horizontal, snap-scrolling strip. Tapping a card opens the viewer at that slide.
+- **Full-screen viewer.** The viewer fills the viewport with the image and shows a progress bar per slide, the slide number (`01 / 05`), its title and its caption. It works with the on-screen arrows, the arrow keys, Home/End and horizontal swipes. Esc or the close button leaves. The counter, title and caption are announced to screen readers.
+- **Auto-advance and pause.** Each slide stays for 11 seconds and then moves on by itself; the active progress bar fills during that time. The pause button stops the countdown (and the bar animation), and pressing it again resumes. Clicking a progress bar jumps straight to that slide.
+- **Music.** The audio starts when the visitor opens the viewer, fades in, loops and fades out when it closes. There is a mute button, and if the file is missing the viewer still works, just in silence.
+- **Fullscreen.** Where the browser supports it, the viewer has a fullscreen button (the dialog already covers the whole screen; this hides the browser chrome too).
+- **Reduced motion.** Visitors who prefer reduced motion get no auto-advance, no image transition and no progress animation: they move between slides manually.
+
+### Slides data
+
+Slides are plain data in the `WRAPPED` array, near the end of the `<script>` block in `index.html`, right after the Balón de Oro code. **The order of the list is the order of the viewer.**
+
+```js
+var WRAPPED = [
+  {
+    titulo: "Wrapped 2026",
+    frase: "Nuestro año, en cinco postales.",
+    img: "img/Wrapped-2026/Wrapped-2026-1.jpg",
+    acento: "#9ff0a7",
+    alt: "Portada del Wrapped 2026 de Fundación MAC, en tonos verdes, azules y oscuros."
+  },
+  {
+    titulo: "Nos gusta meterla",
+    frase: "25 goles en apenas 5 jornadas. Antes nos mentían esos goles en un partido.",
+    img: "img/Wrapped-2026/Wrapped-2026-2.jpg",
+    acento: "#ff6b81",
+    alt: "Gráfica del Wrapped con el texto: En apenas 5 jornadas, metimos 25 goles…"
+  }
+];
+```
+
+| Field | Meaning |
+|---|---|
+| `titulo` | Slide heading, shown on the card and in the viewer. |
+| `frase` | Short caption under the image. It is also the written summary for search engines and screen readers. |
+| `img` | Path to the slide, ideally 1080 × 1350 px (4:5). |
+| `acento` | Hex color used for the card number, the title and the ambient glow of that slide. Pick it from the image so each slide keeps its own mood. |
+| `alt` | Description of the image for screen readers. |
+
+In the current edition the five slides are: the cover, *Nos gusta meterla* (the 25 goals), *Canciones para nuestros hijos* (the team playlist with nicknames), *¿Liguilla? Eso es un hecho* and *Estado: LOCURA* (three wins in a row).
+
+If `WRAPPED` is empty, the section and its navigation button hide themselves.
+
+### Music
+
+Put the file at `audio/berrydeep-80s-retro-wave.mp3`, or change the `src` of the `<audio>` tag inside the Wrapped section if you use another name. Notes:
+
+- Browsers block sound that starts on its own when a page loads, so the music starts when the visitor taps **Ver el Wrapped** (or a card). That tap is what allows it to play.
+- If the file is missing, the viewer still works, just without sound.
+- This track is meant to be royalty-free. Keep its license or the author's credit next to the file, and avoid replacing it with copyrighted music on a public site.
+
+### Adding or replacing a slide
+
+1. Save the image in `img/Wrapped-2026/` at 1080 × 1350 px (4:5). GitHub Pages is case-sensitive, so match the path exactly.
+2. Add a block to `WRAPPED` in the position where it should appear, or edit an existing one.
+3. Set `acento` to a color that appears in the new image, and write a useful `alt` and `frase`.
+4. Check it locally, then commit and push.
 
 ## Club news (Noticias)
 
@@ -335,33 +406,51 @@ Data is plain data in the `ESTADISTICAS` object, in the `<script>` block of `ind
 
 ```js
 var ESTADISTICAS = {
-  corte: "Jornada 4",
+  corte: "Jornada 5",
   jugadores: [
-    { nombre: "Rogelio Serna Loaiza", goles: 4, asistencias: 3 },
-    { nombre: "Juan Carlos Crespo García", goles: 0, asistencias: 3 }
+    { nombre: "Rogelio Serna Loaiza", goles: 6, asistencias: 3 },
+    { nombre: "Jorge Ragde Chávez Rojas", goles: 4, asistencias: 3 },
+    { nombre: "Anghelo Rafael Rodríguez Aramburo", goles: 0, asistencias: 1 }
   ]
 };
 ```
 
 | Field | Meaning |
 |---|---|
-| `corte` | Last matchday included in the numbers. It is shown in the subtitle ("Datos hasta la Jornada 4"), so update it every time the table changes. |
+| `corte` | Last matchday included in the numbers. It is shown in the subtitle ("Datos hasta la Jornada 5"), so update it every time the table changes. |
 | `nombre` | Player name as it should appear. |
 | `goles` / `asistencias` | Totals for the season. Use `0` when there are none; the table shows a dash. |
 
 How it behaves:
 
 - **Ordering and totals are automatic.** Rows are sorted by goals and then assists (ties keep the order of the list), the rank numbers are assigned by position, and the two summary cards are the sums of the list. Players with the most goals get the gold highlight.
-- **Data check.** The goals in the table should add up to the goals scored in the `km0` matches of `PARTIDOS`. If they do not, the browser console (F12) shows a warning with both totals. With the current data both are 21 (matchdays 1 to 4), which is how the `corte` was confirmed. Assists cannot be checked this way because the results only carry scores.
+- **Data check.** The goals in the table should add up to the goals scored in the `km0` matches of `PARTIDOS`. If they do not, the browser console (F12) shows a warning with both totals. With the current data both are 25 (matchdays 1 to 5), which is how the `corte` was confirmed. Assists cannot be checked this way because the results only carry scores.
 - **Empty list.** If `jugadores` is empty, the section and its navigation link hide themselves.
 - **Accessibility.** The table has a (visually hidden) caption, column headers with text labels for screen readers (the emojis are decorative) and a keyboard-focusable scroll area on narrow screens.
 
 ### Updating the statistics
 
-1. After a match, add the goals and assists to each player in `ESTADISTICAS.jugadores` (add a line for a new player).
-2. Change `corte` to the latest matchday.
-3. Add the match to `PARTIDOS` if it is not there yet, open the page locally and check that the console shows no warning.
-4. Commit and push.
+The usual flow is plain text in, updated table out:
+
+1. Paste the text that is shared after the matchday into `estadisticas.txt`. It is the season total for each player, not just that matchday's goals. It only needs a `Jornada N` line, a `GOLES` block and an `ASISTENCIAS` block, with lines such as `6 - Rogelio Serna Loaiza` (the reverse, `Rogelio Serna Loaiza - 6`, also works).
+2. Review the change without writing anything:
+
+   ```bash
+   python actualizar_estadisticas.py --check
+   ```
+
+3. Apply it:
+
+   ```bash
+   python actualizar_estadisticas.py
+   ```
+
+   The script rewrites `ESTADISTICAS` in `index.html`, saves a timestamped copy in `backups/` (the last 20 are kept) and prints the totals. It warns when the goals do not add up to the `km0` scores in `PARTIDOS`, when the matchday is not in `PARTIDOS`, or when a line cannot be read. Use `--strict` to turn those warnings into errors, `--jornada 6` to force the matchday and `--sin-backup` to skip the backup.
+
+4. Add the match to `PARTIDOS` if it is not there yet, open the page locally and check that the console shows no warning.
+5. Commit and push.
+
+You can still edit `ESTADISTICAS` by hand; the page sorts the rows and calculates the totals either way. Use `python actualizar_estadisticas.py -` to read the text from the clipboard or another command instead of the file, and `--html` to point at a different `index.html`. If you want to keep the text of every matchday, save it as `estadisticas/jornada-5.txt` and pass that path; `estadisticas.txt` can stay as the current one. If you use Git, add `backups/` to `.gitignore`. The script uses only the Python standard library (3.8 or newer), so there is nothing to install.
 
 ## Running locally
 
@@ -398,17 +487,18 @@ El formulario está dentro de la página. Consulta [CONFIGURAR_GOOGLE_SHEETS.md]
 
   The blue bands stay the same in both themes, and the rest of the page switches between a light and a dark palette. Changing `--brand`, `--gold` and `--accent` is enough to try a different look.
 - **Crest on blue.** The new crest image has a white background, so it is shown clipped to a circle (`border-radius: 50%`) with a soft shadow, which avoids a white square over the blue hero.
-- **Navigation bar.** It stays at the top while scrolling, uses the deep blue (`--ink`) and highlights the Balón de Oro link in gold. On phones it scrolls sideways instead of wrapping, and the club name next to the crest is hidden to save space. Anchored sections leave room for the bar so headings are not covered.
+- **Navigation bar.** It stays at the top while scrolling, uses the deep blue (`--ink`) and highlights the Wrapped link with a green-to-violet gradient and the Balón de Oro link in gold. On phones it scrolls sideways instead of wrapping, and the club name next to the crest is hidden to save space. Anchored sections leave room for the bar so headings are not covered.
 - **Fallback images.** The "technical difficulties" images use a fixed 4:3 box with the image centered at its natural size (`max-width` and `max-height` of 100%, never upscaled), so quality is preserved and the layout stays stable while they rotate with a soft fade.
 - **Statistics band.** The statistics section reuses the blue social-band background with a gold top border. The white table card is the site's `--surface`, so it turns dark in dark mode, and the colors for leaders, third place and assists are variables (`--star`, `--bronze`, `--assist`) with a darker value on light backgrounds and a lighter one on dark backgrounds to keep the text readable.
 - **Gala look.** The Balón de Oro section and its dialog use their own black and gold colors, separate from the site palette, so they match the award graphics. Animations (pulsing curtain, reveal, confetti) are turned off for visitors who prefer reduced motion.
+- **Wrapped band.** The Wrapped 2026 section is deliberately the darkest block on the page: a near-black band with green, violet and pink glows sampled from the slides. Each card carries its own `acento`, which tints its number, title, hover border and the ambient light behind the image in the viewer, so the section changes mood from slide to slide without leaving the palette. The viewer uses story-style progress bars instead of page numbers alone, and all motion is disabled under `prefers-reduced-motion`.
 - **Mobile first.** Layouts collapse to a single column on narrow screens, and the page does not scroll horizontally at phone widths.
 - **Accessibility:** semantic sections and tables, descriptive `alt` text on every result and news image, a short written summary under each news image, visible keyboard focus, labelled controls, an enlarged-image dialog that closes with Esc, and a carousel that pauses on hover, focus or touch and can be paused with a button. Auto-rotation is off for visitors who prefer reduced motion.
 - **Results are data, not scraped content.** Scores are entered as structured records instead of being read from Instagram posts. Match graphics are free-form images and captions are inconsistent, so structured records are more reliable, and scraping would also go against Instagram's terms.
 
 ## Roadmap
 
-**Phase 1, static site (current).** Team info, venue, social links, navigation bar, Balón de Oro ceremony, club news, league and friendly results, a goals-and-assists table for the KM 0 squad, feedback form.
+**Phase 1, static site (current).** Team info, venue, social links, navigation bar, Balón de Oro ceremony, Wrapped 2026, club news, league and friendly results, a goals-and-assists table for the KM 0 squad, feedback form.
 
 **Phase 2, more content.**
 - Match dates and opponents for every result.
@@ -424,7 +514,7 @@ El formulario está dentro de la página. Consulta [CONFIGURAR_GOOGLE_SHEETS.md]
 
 ## Content and privacy
 
-The crest, photos, news graphics, award graphics and result graphics belong to Fundación MAC CF. Some award graphics use edited photos from public events and are meant as jokes between friends. The ceremony music is supplied by the club and may be protected by copyright. The "technical difficulties" images are stills from a TV series and are not owned by the club, so consider replacing them with original graphics if the site becomes public or commercial. Player names (the statistics table shows full names) and photos should only be published with the players' consent, and the repository should not contain phone numbers or other personal data. Responses to the feedback form are stored in a private Google Sheet and are not part of this repository.
+The crest, photos, news graphics, award graphics, Wrapped graphics and result graphics belong to Fundación MAC CF. Some award graphics use edited photos from public events and are meant as jokes between friends. The ceremony music is supplied by the club and may be protected by copyright. The Wrapped music (`audio/berrydeep-80s-retro-wave.mp3`) is intended to be royalty-free; keep its license or credit with the file. The "technical difficulties" images are stills from a TV series and are not owned by the club, so consider replacing them with original graphics if the site becomes public or commercial. Player names (the statistics table shows full names) and photos should only be published with the players' consent, and the repository should not contain phone numbers or other personal data. Responses to the feedback form are stored in a private Google Sheet and are not part of this repository.
 
 ## License
 

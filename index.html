@@ -163,6 +163,8 @@ section[id] { scroll-margin-top: 60px; }
 .topnav a:hover { color: var(--gold); }
 .topnav a.nav-gala { background: linear-gradient(180deg, #f2d589, #d3a54a); color: #1a1405; padding: 8px 16px; }
 .topnav a.nav-gala:hover { filter: brightness(1.08); color: #1a1405; }
+.topnav a.nav-wrapped { background: linear-gradient(100deg, #9ff0a7, #8b7cff 58%, #ff9fba); color: #120d22; padding: 8px 16px; }
+.topnav a.nav-wrapped:hover { filter: brightness(1.08); color: #120d22; }
 @media (max-width: 600px) { .topnav .brand span { display: none; } .topnav .wrap { gap: 4px 14px; } }
 
 /* Balón de Oro */
@@ -400,6 +402,314 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   .fmac-stats__goals, .fmac-stats__assists { font-size: 15px; }
 }
 </style>
+<style>
+/* ---------- Wrapped 2026 ----------
+   Repaso del año en cinco postales. Banda oscura con acentos tomados de las
+   mismas imágenes (verde, violeta, rosa) y un visor a pantalla completa tipo
+   historias: barras de progreso, flechas, teclado, deslizamiento y música. */
+.wrapped {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 10% 0%, rgba(126, 231, 135, 0.16), transparent 70%),
+    radial-gradient(820px 560px at 92% 10%, rgba(139, 124, 255, 0.24), transparent 70%),
+    radial-gradient(720px 520px at 50% 105%, rgba(255, 122, 162, 0.15), transparent 70%),
+    #0b0a10;
+  color: #f5f2ff;
+  border-block: 5px solid #8b7cff;
+  text-align: center;
+}
+.wrapped::before {
+  content: "2026";
+  position: absolute;
+  top: -0.14em;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 900 clamp(9rem, 31vw, 24rem)/1 var(--font-display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+  user-select: none;
+}
+.wrapped .wrap { position: relative; z-index: 1; }
+.wrapped-head { display: grid; gap: 15px; justify-items: center; margin-bottom: 38px; }
+.wrapped-head .eyebrow { color: #c9b8ff; }
+.wrapped-head h2 {
+  font-size: clamp(3rem, 11vw, 6.2rem);
+  font-weight: 900;
+  line-height: 0.92;
+  background-image: linear-gradient(100deg, #9ff0a7 0%, #c9bcff 48%, #ff9fba 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.wrapped-head > p { max-width: 40em; color: #cdc6e2; }
+.wrapped-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 3px; }
+.btn.wrap {
+  background: linear-gradient(100deg, #9ff0a7, #8b7cff 58%, #ff9fba);
+  color: #120d22;
+  border-color: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.btn.wrap:hover { filter: brightness(1.08); }
+.wrapped-meta {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a79fc2;
+}
+.wrapped-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.wrapped-card {
+  --card-accent: #9ff0a7;
+  position: relative;
+  display: grid;
+  gap: 9px;
+  align-content: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wrapped-grid.reveal-ready .wrapped-card { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.wrapped-grid.reveal-ready .wrapped-card.visible { opacity: 1; transform: none; }
+.wrapped-card .shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: #17141f;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.wrapped-card:hover .shot,
+.wrapped-card:focus-visible .shot {
+  border-color: var(--card-accent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 26px color-mix(in srgb, var(--card-accent) 35%, transparent);
+}
+.wrapped-card .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.wrapped-card:hover .shot img,
+.wrapped-card:focus-visible .shot img { transform: scale(1.06); }
+.wrapped-card .shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 62%, rgba(6, 5, 10, 0.55) 100%);
+}
+.wrapped-card .n {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 3px;
+  background: var(--card-accent);
+  color: #0d0b12;
+  font: 800 0.78rem/1 var(--font-body);
+  letter-spacing: 0.06em;
+}
+.wrapped-card .play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(10, 8, 16, 0.62);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.wrapped-card .play svg { width: 13px; height: 13px; }
+.wrapped-card .t {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--card-accent);
+}
+.wrapped-card .c { font-size: 0.84rem; line-height: 1.4; color: #bdb5d2; }
+@media (max-width: 960px) {
+  .wrapped-grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 12px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wrapped-card { flex: 0 0 min(46vw, 230px); scroll-snap-align: start; }
+}
+@media (max-width: 560px) { .wrapped-card { flex-basis: 68vw; } }
+
+/* Visor a pantalla completa */
+.wrapped-dialog {
+  --w-accent: #9ff0a7;
+  --w-dur: 11s;
+  width: 100vw;
+  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #08070d;
+  color: #f5f2ff;
+  overflow: hidden;
+}
+.wrapped-dialog::backdrop { background: #08070d; }
+.wrapped-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.wrapped-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--w-accent) 30%, transparent), transparent 62%);
+  opacity: 0.7;
+  transition: background 0.5s;
+}
+.w-top { position: relative; z-index: 2; display: grid; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 18px 0; }
+.w-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.w-brand { font-family: var(--font-display); text-transform: uppercase; font-weight: 900; font-size: 1.05rem; letter-spacing: 0.06em; color: #cfc6ff; }
+.w-brand b { color: #fff; }
+.w-tools { display: flex; gap: 6px; }
+.w-ctrl {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+}
+.w-ctrl:hover { background: rgba(255, 255, 255, 0.18); }
+.w-ctrl svg { width: 18px; height: 18px; }
+.w-ctrl .i-play, .w-ctrl .i-muted, .w-ctrl .i-compress { display: none; }
+.wrapped-dialog.paused #w-pausa .i-play { display: block; }
+.wrapped-dialog.paused #w-pausa .i-pause { display: none; }
+#w-mute.is-muted .i-sound { display: none; }
+#w-mute.is-muted .i-muted { display: block; }
+.wrapped-dialog:fullscreen #w-full .i-expand { display: none; }
+.wrapped-dialog:fullscreen #w-full .i-compress { display: block; }
+.w-bars { display: flex; gap: 5px; }
+.w-bar {
+  flex: 1;
+  height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  cursor: pointer;
+}
+.w-bar i { display: block; width: 0; height: 100%; border-radius: 3px; background: #fff; }
+.w-bar.done i { width: 100%; }
+.w-bar.active i { animation: w-fill var(--w-dur) linear forwards; }
+.w-bar.active.complete i { animation: none; width: 100%; }
+.wrapped-dialog.paused .w-bar.active i { animation-play-state: paused; }
+@keyframes w-fill { from { width: 0; } to { width: 100%; } }
+.w-stage { position: relative; z-index: 1; display: grid; place-items: center; min-height: 0; padding: 8px 64px; overflow: hidden; }
+.w-stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 190px);
+  max-height: calc(100dvh - 190px);
+  object-fit: contain;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #17141f;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+}
+.w-stage img.w-in { animation: w-slide 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes w-slide { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+.w-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 8, 16, 0.55);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.w-nav:hover { background: rgba(255, 255, 255, 0.2); }
+.w-nav[disabled] { opacity: 0.25; cursor: default; }
+.w-nav svg { width: 20px; height: 20px; }
+.w-nav.prev { left: 12px; }
+.w-nav.next { right: 12px; }
+.w-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 6px 22px max(18px, env(safe-area-inset-bottom));
+  text-align: left;
+}
+.w-copy { display: grid; gap: 4px; min-width: 0; }
+.w-copy .eyebrow { font-size: 11px; color: #a99fd0; }
+.w-copy h3 { font-size: clamp(1.35rem, 3.4vw, 2rem); font-weight: 800; color: var(--w-accent); }
+.w-copy p { max-width: 36em; color: #c7c0da; font-size: 0.95rem; }
+.w-count { flex: none; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1; letter-spacing: 0.02em; color: #fff; }
+.w-count small { margin-left: 0.24em; font-size: 0.55em; color: #a99fd0; }
+@media (max-width: 700px) {
+  .w-stage { padding: 4px 10px; }
+  .w-nav { width: 38px; height: 38px; }
+  .w-nav.prev { left: 2px; }
+  .w-nav.next { right: 2px; }
+  .w-bottom { padding-inline: 14px; gap: 10px; }
+  .w-copy p { font-size: 0.85rem; }
+  .w-top { padding-inline: 12px; }
+  .w-ctrl { width: 38px; height: 38px; }
+  .w-brand { font-size: 0.95rem; }
+}
+@media (max-height: 480px) {
+  .w-top { gap: 6px; padding-top: max(6px, env(safe-area-inset-top)); }
+  .w-ctrl { width: 34px; height: 34px; }
+  .w-ctrl svg { width: 15px; height: 15px; }
+  .w-bottom { padding-block: 2px max(8px, env(safe-area-inset-bottom)); }
+  .w-copy .eyebrow, .w-copy p { display: none; }
+  .w-copy h3 { font-size: clamp(1rem, 2.6vw, 1.4rem); }
+  .w-count { font-size: 1.5rem; }
+  .w-stage img { max-height: calc(100vh - 105px); max-height: calc(100dvh - 105px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-grid.reveal-ready .wrapped-card { opacity: 1; transform: none; transition: none; }
+  .wrapped-card .shot img, .w-stage img.w-in { transition: none; animation: none !important; }
+  .w-bar.active i { animation: none; width: 35%; }
+}
+</style>
 </head>
 <body>
 <nav class="topnav" aria-label="Secciones de la página">
@@ -411,6 +721,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     <a href="#resultados">Resultados</a>
     <a href="#estadisticas" id="nav-estadisticas">Estadísticas</a>
     <a href="#cancha">Cancha</a>
+    <a class="nav-wrapped" id="nav-wrapped" href="#wrapped">Wrapped</a>
     <a class="nav-gala" id="nav-gala" href="#balon-de-oro">Balón de Oro</a>
   </div>
 </nav>
@@ -474,6 +785,65 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     </div>
     <button type="button" class="btn oro" id="g-accion">Revelar ganador</button>
     <div class="confetti" id="g-confetti" aria-hidden="true"></div>
+  </dialog>
+
+  <section id="wrapped" class="wrapped" aria-labelledby="wrapped-titulo">
+    <div class="wrap">
+      <div class="wrapped-head">
+        <p class="eyebrow">Fundación MAC · Edición 2026</p>
+        <h2 id="wrapped-titulo">Nuestro año</h2>
+        <p>Cinco postales para cerrar el año: los goles, las canciones, la liguilla y esa locura de ganar tres partidos seguidos. Ábrelo a pantalla completa, con música y en orden del 1 al 5.</p>
+        <div class="wrapped-actions">
+          <button type="button" class="btn wrap" id="wrapped-abrir">Ver el Wrapped</button>
+        </div>
+        <p class="wrapped-meta">5 postales · con música · pantalla completa</p>
+      </div>
+      <div class="wrapped-grid" id="wrapped-grid"></div>
+    </div>
+    <audio id="wrapped-audio" src="audio/berrydeep-80s-retro-wave.mp3" preload="none" loop></audio>
+  </section>
+
+  <dialog class="wrapped-dialog" id="wrapped-dialog" aria-labelledby="w-titulo" aria-describedby="w-frase">
+    <div class="w-top">
+      <div class="w-topline">
+        <p class="w-brand">Wrapped <b>2026</b></p>
+        <div class="w-tools">
+          <button type="button" class="w-ctrl" id="w-pausa" aria-label="Pausar la reproducción" aria-pressed="false">
+            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          </button>
+          <button type="button" class="w-ctrl" id="w-mute" aria-label="Silenciar la música" aria-pressed="false">
+            <svg class="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <svg class="i-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 5M22 9l-5 5"/></svg>
+          </button>
+          <button type="button" class="w-ctrl" id="w-full" aria-label="Pantalla completa" aria-pressed="false">
+            <svg class="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>
+            <svg class="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3M21 8h-5V3M16 21v-5h5M8 21v-5H3"/></svg>
+          </button>
+          <button type="button" class="w-ctrl" id="w-cerrar" aria-label="Cerrar el Wrapped">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="w-bars" id="w-bars" role="group" aria-label="Postales del Wrapped"></div>
+    </div>
+    <div class="w-stage" id="w-stage">
+      <button type="button" class="w-nav prev" id="w-prev" aria-label="Postal anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <img id="w-img" alt="" width="1080" height="1350">
+      <button type="button" class="w-nav next" id="w-next" aria-label="Postal siguiente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="w-bottom">
+      <div class="w-copy" aria-live="polite">
+        <p class="eyebrow" id="w-eyebrow">Wrapped 2026</p>
+        <h3 id="w-titulo"></h3>
+        <p id="w-frase"></p>
+      </div>
+      <p class="w-count" aria-live="polite"><b id="w-idx">01</b><small id="w-total">/ 05</small></p>
+    </div>
   </dialog>
 
   <section id="mom" class="values-band">
@@ -765,6 +1135,7 @@ var PARTIDOS = [
   { tipo: "km0", jornada: 2, gf: 4, gc: 1, fecha: "2026-11-11", img: "img/Km-0/j2-km.jpg" },
   { tipo: "km0", jornada: 3, gf: 2, gc: 3, fecha: "2026-11-17", img: "img/Km-0/j3-km.jpg" },
   { tipo: "km0", jornada: 4, gf: 7, gc: 1, fecha: "2026-11-24", img: "img/Km-0/j4-km.jpg" },
+  { tipo: "km0", jornada: 5, gf: 4, gc: 3, fecha: "2026-11-24", img: "img/Km-0/j5-km.jpg" },
   { tipo: "liga", jornada: 1, gf: 0, gc: 3, img: "img/Liga Sahop/j1.jpg" },
   { tipo: "liga", jornada: 2, gf: 1, gc: 4, img: "img/Liga Sahop/j2.jpg" },
   { tipo: "liga", jornada: 3, gf: 2, gc: 2, img: "img/Liga Sahop/j3.jpg" },
@@ -1258,22 +1629,298 @@ var PREMIOS = [
   document.getElementById("gala-todos").addEventListener("click", revelarTodos);
 })();
 
+/* Wrapped 2026: repaso del año en cinco postales. El orden de la lista es el orden
+   del visor; "acento" tiñe el brillo, el número y el título de cada postal.
+   Para cambiar una postal, reemplaza la imagen y edita titulo, frase y alt. */
+var WRAPPED = [
+  {
+    titulo: "Wrapped 2026",
+    frase: "Nuestro año, en cinco postales.",
+    img: "img/Wrapped-2026/Wrapped-2026-1.jpg",
+    acento: "#9ff0a7",
+    alt: "Portada del Wrapped 2026 de Fundación MAC, en tonos verdes, azules y oscuros."
+  },
+  {
+    titulo: "Nos gusta meterla",
+    frase: "25 goles en apenas 5 jornadas. Antes nos mentían esos goles en un partido.",
+    img: "img/Wrapped-2026/Wrapped-2026-2.jpg",
+    acento: "#ff6b81",
+    alt: "Gráfica del Wrapped con el texto: En apenas 5 jornadas, metimos 25 goles. Antes nos mentían esos goles en un partido."
+  },
+  {
+    titulo: "Canciones para nuestros hijos",
+    frase: "La banda sonora del vestidor, con apodos y todo.",
+    img: "img/Wrapped-2026/Wrapped-2026-3.jpg",
+    acento: "#a8d5a2",
+    alt: "Gráfica del Wrapped con la lista Canciones que nos recuerdan a nuestros hijos, con canciones y apodos del equipo."
+  },
+  {
+    titulo: "¿Liguilla? Eso es un hecho",
+    frase: "Año nuevo, misma fe: la Beto's League nos espera.",
+    img: "img/Wrapped-2026/Wrapped-2026-4.jpg",
+    acento: "#7d7cff",
+    alt: "Gráfica del Wrapped con el texto: Año nuevo, ¿Liguilla en la Beto's League? Eso es un hecho."
+  },
+  {
+    titulo: "Estado: LOCURA",
+    frase: "Nunca pensamos ganar tres partidos seguidos.",
+    img: "img/Wrapped-2026/Wrapped-2026-5.jpg",
+    acento: "#f0a6be",
+    alt: "Gráfica del Wrapped con el texto Mi estado musical: LOCURA, y Nunca pensamos ganar 3 partidos seguidos."
+  }
+];
+
+(function () {
+  var seccion = document.getElementById("wrapped");
+  if (!WRAPPED.length) {
+    seccion.hidden = true;
+    var nl = document.getElementById("nav-wrapped"); if (nl) nl.hidden = true;
+    return;
+  }
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DURACION = 11000;
+  var pad = function (n) { return ("0" + n).slice(-2); };
+  var grid = document.getElementById("wrapped-grid");
+  var dlg = document.getElementById("wrapped-dialog");
+  var bars = document.getElementById("w-bars");
+  var wImg = document.getElementById("w-img");
+  var wTitulo = document.getElementById("w-titulo");
+  var wFrase = document.getElementById("w-frase");
+  var wEyebrow = document.getElementById("w-eyebrow");
+  var wIdx = document.getElementById("w-idx");
+  var wTotal = document.getElementById("w-total");
+  var prev = document.getElementById("w-prev");
+  var next = document.getElementById("w-next");
+  var stage = document.getElementById("w-stage");
+  var audio = document.getElementById("wrapped-audio");
+  var muteBtn = document.getElementById("w-mute");
+  var pausaBtn = document.getElementById("w-pausa");
+  var fullBtn = document.getElementById("w-full");
+  var idx = 0, pausado = false, abierto = false, fade = null;
+  var barEls = [];
+
+  dlg.style.setProperty("--w-dur", DURACION + "ms");
+  wTotal.textContent = "/ " + pad(WRAPPED.length);
+  if (reduce) { pausaBtn.hidden = true; }
+
+  /* Tarjetas numeradas de la sección */
+  WRAPPED.forEach(function (w, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "wrapped-card";
+    b.style.setProperty("--card-accent", w.acento);
+    b.setAttribute("aria-label", "Abrir el Wrapped en la postal " + (i + 1) + " de " + WRAPPED.length + ": " + w.titulo);
+
+    var shot = document.createElement("span"); shot.className = "shot";
+    var im = document.createElement("img");
+    im.src = w.img; im.alt = ""; im.width = 540; im.height = 675; im.loading = "lazy";
+    var n = document.createElement("span"); n.className = "n";
+    n.textContent = pad(i + 1); n.setAttribute("aria-hidden", "true");
+    var play = document.createElement("span"); play.className = "play"; play.setAttribute("aria-hidden", "true");
+    play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+    shot.appendChild(im); shot.appendChild(n); shot.appendChild(play);
+
+    var t = document.createElement("span"); t.className = "t"; t.textContent = w.titulo;
+    var c = document.createElement("span"); c.className = "c"; c.textContent = w.frase;
+    b.appendChild(shot); b.appendChild(t); b.appendChild(c);
+    b.addEventListener("click", function () { abrir(i); });
+    grid.appendChild(b);
+  });
+
+  /* Aparición suave al entrar en pantalla */
+  var cards = grid.querySelectorAll(".wrapped-card");
+  if (reduce || !("IntersectionObserver" in window)) {
+    Array.prototype.forEach.call(cards, function (c) { c.classList.add("visible"); });
+  } else {
+    grid.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.15 });
+    Array.prototype.forEach.call(cards, function (c, i) {
+      c.style.transitionDelay = (i * 60) + "ms";
+      io.observe(c);
+    });
+    /* Red de seguridad: si el navegador no entrega la intersección, las tarjetas
+       aparecen igualmente pasados unos segundos. */
+    setTimeout(function () {
+      Array.prototype.forEach.call(cards, function (c) { c.classList.add("visible"); });
+    }, 4000);
+  }
+
+  /* Barras de progreso: una por postal, también sirven para saltar */
+  WRAPPED.forEach(function (w, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "w-bar";
+    b.setAttribute("aria-label", "Ir a la postal " + (i + 1) + " de " + WRAPPED.length + ": " + w.titulo);
+    b.appendChild(document.createElement("i"));
+    b.addEventListener("click", function () { ir(i); });
+    bars.appendChild(b); barEls.push(b);
+  });
+
+  function pintar(i) {
+    idx = i;
+    var w = WRAPPED[i];
+    dlg.style.setProperty("--w-accent", w.acento);
+    wImg.classList.remove("w-in");
+    wImg.src = w.img; wImg.alt = w.alt;
+    void wImg.offsetWidth;
+    wImg.classList.add("w-in");
+    wTitulo.textContent = w.titulo;
+    wFrase.textContent = w.frase;
+    wEyebrow.textContent = "Wrapped 2026 · Postal " + pad(i + 1);
+    wIdx.textContent = pad(i + 1);
+    barEls.forEach(function (b, j) {
+      b.className = "w-bar";
+      void b.offsetWidth;
+      if (j < i) { b.classList.add("done"); }
+      else if (j === i) { b.classList.add("active"); }
+      b.setAttribute("aria-current", j === i ? "true" : "false");
+    });
+    prev.disabled = i === 0;
+    next.disabled = i === WRAPPED.length - 1;
+    [i - 1, i + 1].forEach(function (k) {
+      if (WRAPPED[k]) { var p = new Image(); p.src = WRAPPED[k].img; }
+    });
+  }
+  function ir(i) {
+    if (i < 0 || i >= WRAPPED.length) return;
+    pintar(i);
+  }
+  function ponerPausa(v) {
+    pausado = v;
+    dlg.classList.toggle("paused", pausado);
+    pausaBtn.setAttribute("aria-pressed", pausado ? "true" : "false");
+    pausaBtn.setAttribute("aria-label", pausado ? "Reanudar la reproducción" : "Pausar la reproducción");
+  }
+  function ponerSilencio(m) {
+    audio.muted = m;
+    muteBtn.classList.toggle("is-muted", m);
+    muteBtn.setAttribute("aria-pressed", m ? "true" : "false");
+    muteBtn.setAttribute("aria-label", m ? "Activar la música" : "Silenciar la música");
+  }
+  function subirMusica() {
+    clearInterval(fade);
+    try { audio.muted = false; audio.volume = 0; } catch (e) {}
+    ponerSilencio(false);
+    try {
+      var pr = audio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+    var v = 0;
+    fade = setInterval(function () {
+      v = Math.min(0.6, v + 0.05);
+      try { audio.volume = v; } catch (e) {}
+      if (v >= 0.6) clearInterval(fade);
+    }, 90);
+  }
+  function bajarMusica() {
+    clearInterval(fade);
+    var v = audio.volume;
+    fade = setInterval(function () {
+      v -= 0.06;
+      if (v <= 0) {
+        clearInterval(fade);
+        audio.pause();
+        try { audio.volume = 1; } catch (e) {}
+      } else {
+        try { audio.volume = v; } catch (e) {}
+      }
+    }, 90);
+  }
+  function abrir(i) {
+    if (typeof dlg.showModal !== "function") {
+      window.open(WRAPPED[i || 0].img, "_blank", "noopener");
+      return;
+    }
+    abierto = true;
+    ponerPausa(false);
+    pintar(i || 0);
+    dlg.showModal();
+    document.documentElement.style.overflow = "hidden";
+    subirMusica();
+  }
+
+  /* La barra activa marca el tiempo; al llenarse pasa sola a la siguiente postal */
+  bars.addEventListener("animationend", function (e) {
+    if (e.animationName !== "w-fill" || !abierto) return;
+    if (e.target.parentNode !== barEls[idx]) return;
+    if (idx < WRAPPED.length - 1) {
+      pintar(idx + 1);
+    } else {
+      e.target.parentNode.classList.add("complete");
+    }
+  });
+
+  document.getElementById("wrapped-abrir").addEventListener("click", function () { abrir(0); });
+  document.getElementById("w-cerrar").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("close", function () {
+    abierto = false;
+    document.documentElement.style.overflow = "";
+    bajarMusica();
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+  });
+
+  prev.addEventListener("click", function () { ir(idx - 1); });
+  next.addEventListener("click", function () { ir(idx + 1); });
+  pausaBtn.addEventListener("click", function () { ponerPausa(!pausado); });
+  muteBtn.addEventListener("click", function () { ponerSilencio(!audio.muted); });
+
+  if (!dlg.requestFullscreen) { fullBtn.hidden = true; }
+  fullBtn.addEventListener("click", function () {
+    if (!document.fullscreenElement) {
+      if (dlg.requestFullscreen) {
+        var pr = dlg.requestFullscreen();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+  document.addEventListener("fullscreenchange", function () {
+    var on = document.fullscreenElement === dlg;
+    fullBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fullBtn.setAttribute("aria-label", on ? "Salir de pantalla completa" : "Pantalla completa");
+  });
+
+  dlg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); ir(idx + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); ir(idx - 1); }
+    else if (e.key === "Home") { e.preventDefault(); ir(0); }
+    else if (e.key === "End") { e.preventDefault(); ir(WRAPPED.length - 1); }
+  });
+
+  /* Deslizar con el dedo en el celular */
+  var sx = 0, sy = 0;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (!sx) return;
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    sx = 0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { ir(idx + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+})();
+
 /* Estadísticas de la Betos League · KM 0. Una fila por jugador; el orden de la lista no importa (se ordena por goles y luego asistencias).
    "corte" dice hasta qué jornada llegan los datos: cámbialo cada vez que actualices la tabla. */
 var ESTADISTICAS = {
-  corte: "Jornada 4",
+  corte: "Jornada 5",
   jugadores: [
-    { nombre: "Rogelio Serna Loaiza", goles: 4, asistencias: 3 },
-    { nombre: "Jorge Ragde Chávez Rojas", goles: 4, asistencias: 2 },
+    { nombre: "Rogelio Serna Loaiza", goles: 6, asistencias: 3 },
+    { nombre: "Jorge Ragde Chávez Rojas", goles: 4, asistencias: 3 },
     { nombre: "José Ernesto Kelly Peraza", goles: 3, asistencias: 0 },
-    { nombre: "Kevin Carlos Velarde García", goles: 2, asistencias: 3 },
+    { nombre: "Kevin Carlos Velarde García", goles: 2, asistencias: 4 },
     { nombre: "Miguel Ángel Chávez Camacho", goles: 2, asistencias: 3 },
+    { nombre: "Brayan Alberto Sánchez López", goles: 2, asistencias: 0 },
     { nombre: "Eduardo Enciso Alba", goles: 2, asistencias: 0 },
+    { nombre: "Juan Carlos Crespo García", goles: 1, asistencias: 4 },
     { nombre: "Gustavo Alexis Cabrera Sarabia", goles: 1, asistencias: 0 },
     { nombre: "Julio Adrián Cabrera Valdez", goles: 1, asistencias: 0 },
-    { nombre: "Brayan Alberto Sánchez López", goles: 1, asistencias: 0 },
     { nombre: "Moisés de Jesús Villaseñor Lerma", goles: 1, asistencias: 0 },
-    { nombre: "Juan Carlos Crespo García", goles: 0, asistencias: 3 }
+    { nombre: "Anghelo Rafael Rodríguez Aramburo", goles: 0, asistencias: 1 }
   ]
 };
 

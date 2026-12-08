@@ -1,13 +1,24 @@
 /* Generado por sync_novedades.py. No lo edites a mano. */
 var NOVEDADES = [
   {
+    "archivo": "2026-12-07_Jornada-6-km.jpg",
+    "partido": "2026-12-07",
+    "titulo": "Jornada 6 km",
+    "hora": "20:30",
+    "rival": "Perros FC",
+    "liga": "km0",
+    "lugar": "Frente a Parque Central, Junto a 23°14'01.8\"N 106°25'53.4\"W, Tellería, 82144 Mazatlán, Sin.",
+    "mapa": "https://maps.app.goo.gl/3SJn5QQNw6zHJx947",
+    "subido": "2026-12-07T18:36:48-07:00"
+  },
+  {
     "archivo": "2026-12-01_Jornada-5-km.jpg",
     "partido": "2026-12-01",
     "titulo": "Jornada 5 km",
     "hora": "19:40",
     "rival": "MZT SORDOS FC",
     "liga": "km0",
-    "lugar": "Frente a Parque Central, Junto a 23°14'01.8\"N 106°25'53.4\"W, Tellería, 82144 Mazatlán, Sin.",
+    "lugar": "Frente a Parque Central, Junto a 23°14'01.8\"N 106°25'53.4\"W, Tellería, 82144 Mazatlán, Sin",
     "mapa": "https://maps.app.goo.gl/3SJn5QQNw6zHJx947",
     "subido": "2026-12-01T17:26:30-07:00"
   },

@@ -19,5 +19,11 @@
     "hora": "20:30",
     "lugar": "Frente a Parque Central, Junto a 23°14'01.8\"N 106°25'53.4\"W, Tellería, 82144 Mazatlán, Sin",
     "mapa": "https://maps.app.goo.gl/3SJn5QQNw6zHJx947"
+  },
+  "2026-12-09": {
+    "rival": "Pelicanos",
+    "hora": "19:00",
+    "lugar": "Av. Ejército Mexicano, Tellería, 82017 Mazatlán, Sin.",
+    "mapa": "https://www.google.com/maps/search/?api=1&query=Av.+Ej%C3%A9rcito+Mexicano%2C+Telle%C3%ADa%2C+82017+Mazatl%C3%A1n%2C+Sin."
   }
 }
